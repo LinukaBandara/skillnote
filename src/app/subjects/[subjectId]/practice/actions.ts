@@ -55,5 +55,5 @@ export async function submitQuestionAttempt(
   revalidatePath("/dashboard");
   revalidatePath("/study-plan");
   revalidatePath("/skill-insights");
-  return { isCorrect };
+  return { isCorrect: result.is_correct, correctIndex: result.correct_index, explanation: result.explanation };
 }
