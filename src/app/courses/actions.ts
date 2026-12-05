@@ -118,49 +118,18 @@ export async function submitQuizAttempt(
     return { score: 0, passed: false };
   }
 
-  const { data: quiz } = await supabase
-    .from("quizzes")
-    .select("id, passing_score, modules!inner(course_id)")
-    .eq("id", quizId)
-    .eq("modules.course_id", courseId)
-    .single();
-  if (!quiz) return { score: 0, passed: false };
-
-  const { data: enrollment } = await supabase
-    .from("enrollments")
-    .select("id")
-    .eq("student_id", user.id)
-    .eq("course_id", courseId)
-    .maybeSingle();
-  if (!enrollment) return { score: 0, passed: false };
-
-  const { data: questions } = await supabase
-    .from("quiz_questions")
-    .select("id, correct_index, options")
-    .eq("quiz_id", quizId)
-    .order("position");
-
-  const qs = questions ?? [];
-  const normalizedAnswers = qs.map((q, i) => {
-    const value = answers[i];
-    const options = Array.isArray(q.options) ? q.options : [];
-    return Number.isInteger(value) && value >= 0 && (options.length === 0 || value < options.length) ? value : null;
+  const { data, error } = await supabase.rpc("submit_course_quiz_attempt", {
+    p_quiz_id: quizId,
+    p_course_id: courseId,
+    p_answers: answers,
   });
-  const correctCount = qs.filter((q, i) => normalizedAnswers[i] === q.correct_index).length;
-  const score = qs.length > 0 ? Math.round((correctCount / qs.length) * 100) : 0;
-  const passed = score >= (quiz.passing_score ?? 70);
 
-  const { error: attemptError } = await supabase.from("quiz_attempts").insert({
-    student_id: user.id,
-    quiz_id: quizId,
-    score,
-    passed,
-    answers: normalizedAnswers,
-  });
-  if (attemptError) throw new Error("Unable to save quiz attempt.");
+  if (error) throw new Error(error.message || "Unable to submit quiz attempt.");
+  const result = Array.isArray(data) ? data[0] : data;
+  if (!result) throw new Error("Unable to submit quiz attempt.");
 
   revalidatePath(`/courses/${courseId}`);
-  return { score, passed };
+  return { score: Number(result.score), passed: Boolean(result.passed) };
 }
 
 export async function createDiscussionThread(
