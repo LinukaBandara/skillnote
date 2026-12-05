@@ -133,7 +133,7 @@ begin
     raise exception 'Question is not available for practice';
   end if;
 
-  if jsonb_typeof(v_question.options) <> 'array'
+  if jsonb_typeof(v_question.options) is distinct from 'array'
      or p_selected_index >= jsonb_array_length(v_question.options)
      or v_question.correct_index is null
      or v_question.correct_index < 0
@@ -194,7 +194,8 @@ begin
   end if;
 
   if p_quiz_id is null or p_course_id is null
-     or jsonb_typeof(p_answers) <> 'array'
+     or p_answers is null
+     or jsonb_typeof(p_answers) is distinct from 'array'
      or jsonb_array_length(p_answers) > 100 then
     raise exception 'Invalid quiz submission';
   end if;
@@ -246,6 +247,12 @@ begin
     where qq.quiz_id = p_quiz_id
     order by qq.position, qq.id
   loop
+    if jsonb_typeof(v_question.options) is distinct from 'array'
+       or v_question.correct_index < 0
+       or v_question.correct_index >= jsonb_array_length(v_question.options) then
+      raise exception 'Quiz question is not configured for automatic grading';
+    end if;
+
     v_value := p_answers -> v_index;
     v_selected := null;
 
