@@ -3,6 +3,17 @@ import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 
+type MockExamReviewRow = {
+  question_id: string;
+  question_text: string;
+  options: string[] | null;
+  correct_index: number | null;
+  topic_id: string | null;
+  topic_title: string | null;
+  selected_index: number | null;
+  is_correct: boolean | null;
+};
+
 export default async function MockExamResultsPage({
   params,
 }: {
@@ -29,6 +40,7 @@ export default async function MockExamResultsPage({
 
   if (reviewError) throw new Error("Unable to load submitted exam review.");
 
+  const reviewRows = (answers ?? []) as MockExamReviewRow[];
   const timeTaken = attempt.time_taken_seconds ?? 0;
   const mins = Math.floor(timeTaken / 60);
   const secs = timeTaken % 60;
@@ -49,9 +61,8 @@ export default async function MockExamResultsPage({
 
       <h2 className="section-label mb-4">Question review</h2>
       <div className="space-y-4">
-        {(answers ?? []).map((a, i) => {
+        {reviewRows.map((a, i) => {
           const q = a;
-          if (!q) return null;
           return (
             <div key={i} className="clay p-5">
               <div className="flex items-start justify-between gap-4 mb-3">
@@ -61,7 +72,7 @@ export default async function MockExamResultsPage({
                 </span>
               </div>
               <div className="space-y-1.5">
-                {(q.options as string[]).map((opt: string, oi: number) => {
+                {(q.options ?? []).map((opt, oi) => {
                   const isCorrect = oi === q.correct_index;
                   const isSelected = oi === a.selected_index;
                   let style = "text-ink-faint";
