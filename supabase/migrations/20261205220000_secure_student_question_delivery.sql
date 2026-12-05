@@ -322,8 +322,10 @@ begin
     a.selected_index,
     a.is_correct
   from public.mock_exam_answers a
+  join public.mock_exam_attempts attempt on attempt.id = a.attempt_id
   join public.mock_exam_questions meq
-    on meq.question_id = a.question_id
+    on meq.mock_exam_id = attempt.mock_exam_id
+   and meq.question_id = a.question_id
   join public.questions q on q.id = a.question_id
   left join public.syllabus_topics st on st.id = q.topic_id
   where a.attempt_id = p_attempt_id
