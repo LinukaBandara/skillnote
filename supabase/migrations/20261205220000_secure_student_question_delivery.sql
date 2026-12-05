@@ -92,7 +92,7 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = pg_catalog, public
+set search_path = pg_catalog
 as $$
 declare
   v_user uuid := auth.uid();
@@ -177,7 +177,7 @@ create or replace function public.submit_course_quiz_attempt(
 returns table (score integer, passed boolean)
 language plpgsql
 security definer
-set search_path = pg_catalog, public
+set search_path = pg_catalog
 as $$
 declare
   v_user uuid := auth.uid();
@@ -315,7 +315,7 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = pg_catalog, public
+set search_path = pg_catalog
 as $$
 declare
   v_user uuid := auth.uid();
