@@ -27,7 +27,7 @@ grant select on public.quiz_questions to authenticated;
 
 -- A view is the only direct question-content surface available to students.
 -- Do not add answer-key, model-answer, explanation, or review metadata here.
-create or replace view public.student_questions
+create or replace view public.student_mcq_questions
 with (security_barrier = true)
 as
 select
@@ -53,10 +53,15 @@ select
   q.tags
 from public.questions q
 where q.review_status = 'published'
-  and q.licensing_status in ('owned', 'licensed', 'public_domain');
+  and q.licensing_status in ('owned', 'licensed', 'public_domain')
+  and q.question_type in ('mcq', 'true_false')
+  and jsonb_typeof(q.options) = 'array'
+  and q.correct_index is not null
+  and q.correct_index >= 0
+  and q.correct_index < jsonb_array_length(q.options);
 
-revoke all on public.student_questions from public, anon;
-grant select on public.student_questions to authenticated;
+revoke all on public.student_mcq_questions from public, anon;
+grant select on public.student_mcq_questions to authenticated;
 
 create or replace view public.student_quiz_questions
 with (security_barrier = true)
@@ -359,7 +364,7 @@ $$;
 revoke all on function public.get_mock_exam_attempt_review(uuid) from public, anon;
 grant execute on function public.get_mock_exam_attempt_review(uuid) to authenticated;
 
-comment on view public.student_questions is
-  'Student-safe published question content. Never add answer keys or marking guidance.';
+comment on view public.student_mcq_questions is
+  'Student-safe, published MCQ content with cleared distribution rights. Never add answer keys or marking guidance.';
 comment on view public.student_quiz_questions is
   'Student-safe quiz prompts and options. Correct answers remain private.';
