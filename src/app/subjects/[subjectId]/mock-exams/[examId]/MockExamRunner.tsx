@@ -47,7 +47,6 @@ export function MockExamRunner({
     const payload = questions.map((q, i) => ({
       questionId: q.id,
       selectedIndex: answers[i],
-      correctIndex: -1,
     }));
     await submitMockExam(attemptId, payload, timeTaken);
     router.push(`/subjects/${subjectId}/mock-exams?attemptId=${attemptId}`);
