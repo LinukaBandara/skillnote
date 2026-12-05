@@ -7,6 +7,46 @@ drop policy if exists "View questions of visible quizzes" on public.quiz_questio
 drop policy if exists "Students create verified own attempts" on public.question_attempts;
 drop policy if exists "Students create own attempts" on public.quiz_attempts;
 
+-- A direct mock-exam attempt insert must enforce the same publication and
+-- distribution checks as the server action; RLS cannot trust the client UI.
+drop policy if exists "Students create verified own attempts" on public.mock_exam_attempts;
+create policy "Students create verified own attempts"
+  on public.mock_exam_attempts
+  for insert
+  to authenticated
+  with check (
+    student_id = (select auth.uid())
+    and exists (
+      select 1
+      from public.mock_exams me
+      where me.id = mock_exam_attempts.mock_exam_id
+        and mock_exam_attempts.total_questions = (
+          select count(*)::integer
+          from public.mock_exam_questions meq
+          where meq.mock_exam_id = me.id
+        )
+        and mock_exam_attempts.total_questions > 0
+        and not exists (
+          select 1
+          from public.mock_exam_questions meq
+          join public.questions q on q.id = meq.question_id
+          where meq.mock_exam_id = me.id
+            and (
+              q.review_status is distinct from 'published'
+              or q.licensing_status not in ('owned', 'licensed', 'public_domain')
+              or q.question_type not in ('mcq', 'true_false')
+              or case
+                when jsonb_typeof(q.options) = 'array' then
+                  q.correct_index is null
+                  or q.correct_index < 0
+                  or q.correct_index >= jsonb_array_length(q.options)
+                else true
+              end
+            )
+        )
+    )
+  );
+
 -- Attempts must be created by the grading RPCs. Otherwise a student could probe
 -- the old RLS correctness predicate or submit fabricated quiz scores directly.
 revoke insert on public.question_attempts from public, anon, authenticated;
@@ -262,7 +302,8 @@ begin
       raise exception 'Quiz question is not configured for automatic grading';
     end if;
 
-    if v_question.correct_index < 0
+    if v_question.correct_index is null
+       or v_question.correct_index < 0
        or v_question.correct_index >= jsonb_array_length(v_question.options) then
       raise exception 'Quiz question is not configured for automatic grading';
     end if;
@@ -357,6 +398,9 @@ begin
   join public.questions q on q.id = a.question_id
   left join public.syllabus_topics st on st.id = q.topic_id
   where a.attempt_id = p_attempt_id
+    and q.review_status = 'published'
+    and q.licensing_status in ('owned', 'licensed', 'public_domain')
+    and q.question_type in ('mcq', 'true_false')
   order by meq.position, meq.question_id;
 end;
 $$;
