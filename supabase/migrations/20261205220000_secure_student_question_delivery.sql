@@ -4,6 +4,13 @@
 -- The base question tables remain available to authorized staff, but not students.
 drop policy if exists "Anyone can view questions" on public.questions;
 drop policy if exists "View questions of visible quizzes" on public.quiz_questions;
+drop policy if exists "Students create verified own attempts" on public.question_attempts;
+drop policy if exists "Students create own attempts" on public.quiz_attempts;
+
+-- Attempts must be created by the grading RPCs. Otherwise a student could probe
+-- the old RLS correctness predicate or submit fabricated quiz scores directly.
+revoke insert on public.question_attempts from public, anon, authenticated;
+revoke insert on public.quiz_attempts from public, anon, authenticated;
 
 drop policy if exists "Staff can view quiz question answer keys" on public.quiz_questions;
 create policy "Staff can view quiz question answer keys"
