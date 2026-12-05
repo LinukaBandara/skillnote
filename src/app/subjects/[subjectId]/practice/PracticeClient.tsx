@@ -24,6 +24,7 @@ export function PracticeClient({
   const [revealed, setRevealed] = useState(false);
   const [correctIndex, setCorrectIndex] = useState<number | null>(null);
   const [explanation, setExplanation] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [score, setScore] = useState({ correct: 0, total: 0 });
   const [submitting, setSubmitting] = useState(false);
 
@@ -51,6 +52,9 @@ export function PracticeClient({
             setIndex(0);
             setSelected(null);
             setRevealed(false);
+            setCorrectIndex(null);
+            setExplanation(null);
+            setErrorMessage(null);
             setScore({ correct: 0, total: 0 });
           }}
           className="btn-primary px-5 py-2.5 rounded-full text-sm font-medium"
@@ -64,6 +68,7 @@ export function PracticeClient({
   async function handleSelect(i: number) {
     if (revealed || submitting) return;
     setSelected(i);
+    setErrorMessage(null);
     setSubmitting(true);
     try {
       const result = await submitQuestionAttempt(question.id, subjectId, i);
@@ -74,6 +79,9 @@ export function PracticeClient({
       setCorrectIndex(result.correctIndex);
       setExplanation(result.explanation);
       setRevealed(true);
+    } catch {
+      setSelected(null);
+      setErrorMessage("We could not save that answer. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -85,6 +93,7 @@ export function PracticeClient({
     setRevealed(false);
     setCorrectIndex(null);
     setExplanation(null);
+    setErrorMessage(null);
   }
 
   return (
@@ -111,7 +120,7 @@ export function PracticeClient({
               <button
                 key={i}
                 onClick={() => handleSelect(i)}
-                disabled={revealed}
+                disabled={revealed || submitting}
                 className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition-colors ${style}`}
               >
                 {opt}
@@ -120,6 +129,10 @@ export function PracticeClient({
           })}
         </div>
       </div>
+
+      {errorMessage && (
+        <p role="alert" className="text-sm text-red-600 mb-4">{errorMessage}</p>
+      )}
 
       {revealed && explanation && (
         <p className="text-sm text-ink-soft mb-4 border-l-2 border-rule pl-4">{explanation}</p>
