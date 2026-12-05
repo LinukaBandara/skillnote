@@ -40,7 +40,7 @@ export default async function PracticePage({
   const subjectTopicIds = (topics ?? []).map((t) => t.id);
 
   const { data: yearsRaw } = await supabase
-    .from("questions")
+    .from("student_questions")
     .select("year")
     .eq("subject_id", subjectId)
     .not("year", "is", null);
@@ -65,7 +65,8 @@ export default async function PracticePage({
       ? Math.round(mastery.reduce((a, m) => a + m.mastery, 0) / mastery.length)
       : null;
 
-  let query = supabase.from("questions").select("*").eq("subject_id", subjectId);
+  let query = supabase.from("student_questions").select("id, subject_id, topic_id, question_type, question_text, options, year, difficulty, source, learning_outcome_id, medium, marks").eq("subject_id", subjectId);
+  query = query.in("question_type", ["mcq", "true_false"]);
   if (topic) query = query.eq("topic_id", topic);
   if (year) query = query.eq("year", Number(year));
   if (difficulty) query = query.eq("difficulty", difficulty);
@@ -146,7 +147,6 @@ export default async function PracticePage({
               id: string;
               question_text: string;
               options: string[];
-              correct_index: number;
               year: number | null;
               difficulty: string;
               source: string | null;
