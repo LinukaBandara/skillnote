@@ -322,10 +322,12 @@ begin
     a.selected_index,
     a.is_correct
   from public.mock_exam_answers a
+  join public.mock_exam_questions meq
+    on meq.question_id = a.question_id
   join public.questions q on q.id = a.question_id
   left join public.syllabus_topics st on st.id = q.topic_id
   where a.attempt_id = p_attempt_id
-  order by q.created_at, q.id;
+  order by meq.position;
 end;
 $$;
 
