@@ -57,18 +57,13 @@ create policy "Students create verified own attempts"
   to authenticated
   with check (
     student_id = (select auth.uid())
-    and exists (
-      select 1
-      from public.mock_exams me
-      where me.id = mock_exam_attempts.mock_exam_id
-        and mock_exam_attempts.total_questions = (
-          select count(*)::integer
-          from public.mock_exam_questions meq
-          where meq.mock_exam_id = me.id
-        )
-        and mock_exam_attempts.total_questions > 0
-        and public.mock_exam_is_student_ready(me.id)
+    and mock_exam_attempts.total_questions = (
+      select count(*)::integer
+      from public.mock_exam_questions meq
+      where meq.mock_exam_id = mock_exam_attempts.mock_exam_id
     )
+    and mock_exam_attempts.total_questions > 0
+    and public.mock_exam_is_student_ready(mock_exam_attempts.mock_exam_id)
   );
 
 -- Attempts must be created by the grading RPCs. Otherwise a student could probe
