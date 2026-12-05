@@ -44,7 +44,7 @@ export async function startMockExam(examId: string) {
 
   const questionIds = attachedQuestions.map((row) => row.question_id);
   const { data: availableQuestions, error: availableError } = await supabase
-    .from("student_questions")
+    .from("student_mcq_questions")
     .select("id")
     .in("id", questionIds);
 
@@ -118,7 +118,7 @@ export async function submitMockExam(
 
   const questionIds = examQuestionRows.map((row) => row.question_id);
   const { data: studentQuestions, error: studentQuestionsError } = await supabase
-    .from("student_questions")
+    .from("student_mcq_questions")
     .select("id, options")
     .in("id", questionIds);
 
