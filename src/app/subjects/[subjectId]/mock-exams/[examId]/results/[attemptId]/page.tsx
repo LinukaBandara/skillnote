@@ -20,7 +20,7 @@ export default async function MockExamResultsPage({
     .eq("id", attemptId)
     .single();
 
-  if (!attempt || attempt.student_id !== profile.id) notFound();
+  if (!attempt || attempt.student_id !== profile.id || !attempt.submitted_at) notFound();
 
   const { data: answers, error: reviewError } = await supabase.rpc(
     "get_mock_exam_attempt_review",
