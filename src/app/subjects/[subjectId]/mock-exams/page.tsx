@@ -38,8 +38,32 @@ export default async function MockExamsListPage({
 
   const { data: exams } = await supabase
     .from("mock_exams")
-    .select("*, mock_exam_questions(count)")
+    .select("*")
     .eq("subject_id", subjectId);
+
+  const examIds = (exams ?? []).map((exam) => exam.id);
+  const { data: attachedQuestions } = examIds.length
+    ? await supabase
+        .from("mock_exam_questions")
+        .select("mock_exam_id, question_id")
+        .in("mock_exam_id", examIds)
+    : { data: [] as never[] };
+
+  const attachedQuestionIds = (attachedQuestions ?? []).map((row) => row.question_id);
+  const { data: availableQuestions } = attachedQuestionIds.length
+    ? await supabase
+        .from("student_questions")
+        .select("id")
+        .in("id", attachedQuestionIds)
+    : { data: [] as never[] };
+
+  const availableQuestionIds = new Set((availableQuestions ?? []).map((question) => question.id));
+  const questionCounts = (attachedQuestions ?? []).reduce((counts, row) => {
+    if (availableQuestionIds.has(row.question_id)) {
+      counts[row.mock_exam_id] = (counts[row.mock_exam_id] ?? 0) + 1;
+    }
+    return counts;
+  }, {} as Record<string, number>);
 
   let pastAttempts: Record<string, { score: number; submitted_at: string }[]> = {};
   if (profile) {
@@ -86,7 +110,7 @@ export default async function MockExamsListPage({
       ) : (
         <ul className="space-y-3">
           {(exams ?? []).map((exam) => {
-            const qCount = exam.mock_exam_questions?.[0]?.count ?? 0;
+            const qCount = questionCounts[exam.id] ?? 0;
             const attempts = pastAttempts[exam.id] ?? [];
             const bestScore = attempts.length > 0 ? Math.max(...attempts.map((a) => a.score)) : null;
             return (
