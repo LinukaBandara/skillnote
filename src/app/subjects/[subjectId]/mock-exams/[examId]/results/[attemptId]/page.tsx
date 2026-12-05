@@ -22,10 +22,12 @@ export default async function MockExamResultsPage({
 
   if (!attempt || attempt.student_id !== profile.id) notFound();
 
-  const { data: answers } = await supabase
-    .from("mock_exam_answers")
-    .select("*, questions(question_text, options, correct_index, topic_id, syllabus_topics(title))")
-    .eq("attempt_id", attemptId);
+  const { data: answers, error: reviewError } = await supabase.rpc(
+    "get_mock_exam_attempt_review",
+    { p_attempt_id: attemptId }
+  );
+
+  if (reviewError) throw new Error("Unable to load submitted exam review.");
 
   const timeTaken = attempt.time_taken_seconds ?? 0;
   const mins = Math.floor(timeTaken / 60);
@@ -48,7 +50,7 @@ export default async function MockExamResultsPage({
       <h2 className="section-label mb-4">Question review</h2>
       <div className="space-y-4">
         {(answers ?? []).map((a, i) => {
-          const q = a.questions;
+          const q = a;
           if (!q) return null;
           return (
             <div key={i} className="clay p-5">
@@ -72,8 +74,8 @@ export default async function MockExamResultsPage({
                   );
                 })}
               </div>
-              {q.syllabus_topics?.title && (
-                <p className="text-xs text-ink-faint mt-3">Topic: {q.syllabus_topics.title}</p>
+              {q.topic_title && (
+                <p className="text-xs text-ink-faint mt-3">Topic: {q.topic_title}</p>
               )}
             </div>
           );
