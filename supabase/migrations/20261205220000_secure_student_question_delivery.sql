@@ -95,10 +95,13 @@ from public.questions q
 where q.review_status = 'published'
   and q.licensing_status in ('owned', 'licensed', 'public_domain')
   and q.question_type in ('mcq', 'true_false')
-  and jsonb_typeof(q.options) = 'array'
-  and q.correct_index is not null
-  and q.correct_index >= 0
-  and q.correct_index < jsonb_array_length(q.options);
+  and case
+    when jsonb_typeof(q.options) = 'array' then
+      q.correct_index is not null
+      and q.correct_index >= 0
+      and q.correct_index < jsonb_array_length(q.options)
+    else false
+  end;
 
 revoke all on public.student_mcq_questions from public, anon;
 grant select on public.student_mcq_questions to authenticated;
@@ -401,6 +404,13 @@ begin
     and q.review_status = 'published'
     and q.licensing_status in ('owned', 'licensed', 'public_domain')
     and q.question_type in ('mcq', 'true_false')
+    and case
+      when jsonb_typeof(q.options) = 'array' then
+        q.correct_index is not null
+        and q.correct_index >= 0
+        and q.correct_index < jsonb_array_length(q.options)
+      else false
+    end
   order by meq.position, meq.question_id;
 end;
 $$;
