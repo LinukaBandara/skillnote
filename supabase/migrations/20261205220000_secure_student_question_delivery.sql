@@ -15,7 +15,7 @@ language sql
 stable
 security definer
 set search_path = pg_catalog
-as $
+as $function$
   select exists (
     select 1
     from public.mock_exams me
@@ -43,7 +43,7 @@ as $
           )
       )
   );
-$;
+$function$;
 
 revoke all on function public.mock_exam_is_student_ready(uuid) from public, anon;
 grant execute on function public.mock_exam_is_student_ready(uuid) to authenticated;
