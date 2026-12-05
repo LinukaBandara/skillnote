@@ -57,7 +57,6 @@ export default async function MockExamPage({
         questions={questions}
         attemptId={attemptId}
         subjectId={subjectId}
-        examId={examId}
         durationMinutes={exam.duration_minutes}
       />
     </div>
