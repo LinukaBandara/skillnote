@@ -7,7 +7,6 @@ interface Question {
   id: string;
   question_text: string;
   options: string[];
-  correct_index: number;
   year: number | null;
   difficulty: string;
   source: string | null;
@@ -23,6 +22,8 @@ export function PracticeClient({
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const [correctIndex, setCorrectIndex] = useState<number | null>(null);
+  const [explanation, setExplanation] = useState<string | null>(null);
   const [score, setScore] = useState({ correct: 0, total: 0 });
   const [submitting, setSubmitting] = useState(false);
 
@@ -64,19 +65,26 @@ export function PracticeClient({
     if (revealed || submitting) return;
     setSelected(i);
     setSubmitting(true);
-    const result = await submitQuestionAttempt(question.id, subjectId, i);
-    setScore((s) => ({
-      correct: s.correct + (result.isCorrect ? 1 : 0),
-      total: s.total + 1,
-    }));
-    setRevealed(true);
-    setSubmitting(false);
+    try {
+      const result = await submitQuestionAttempt(question.id, subjectId, i);
+      setScore((s) => ({
+        correct: s.correct + (result.isCorrect ? 1 : 0),
+        total: s.total + 1,
+      }));
+      setCorrectIndex(result.correctIndex);
+      setExplanation(result.explanation);
+      setRevealed(true);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function handleNext() {
     setIndex((i) => i + 1);
     setSelected(null);
     setRevealed(false);
+    setCorrectIndex(null);
+    setExplanation(null);
   }
 
   return (
@@ -90,7 +98,7 @@ export function PracticeClient({
         <p className="text-base mb-6">{question.question_text}</p>
         <div className="space-y-2">
           {question.options.map((opt, i) => {
-            const isCorrectOption = i === question.correct_index;
+            const isCorrectOption = i === correctIndex;
             const isSelected = i === selected;
             let style = "border-rule";
             if (revealed) {
@@ -112,6 +120,10 @@ export function PracticeClient({
           })}
         </div>
       </div>
+
+      {revealed && explanation && (
+        <p className="text-sm text-ink-soft mb-4 border-l-2 border-rule pl-4">{explanation}</p>
+      )}
 
       {revealed && (
         <button
