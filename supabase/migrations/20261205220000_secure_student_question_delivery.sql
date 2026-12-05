@@ -352,7 +352,7 @@ begin
   join public.questions q on q.id = a.question_id
   left join public.syllabus_topics st on st.id = q.topic_id
   where a.attempt_id = p_attempt_id
-  order by meq.position;
+  order by meq.position, meq.question_id;
 end;
 $$;
 
