@@ -52,7 +52,7 @@ export default async function MockExamsListPage({
   const attachedQuestionIds = (attachedQuestions ?? []).map((row) => row.question_id);
   const { data: availableQuestions } = attachedQuestionIds.length
     ? await supabase
-        .from("student_questions")
+        .from("student_mcq_questions")
         .select("id")
         .in("id", attachedQuestionIds)
     : { data: [] as never[] };
