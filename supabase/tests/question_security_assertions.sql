@@ -43,6 +43,7 @@ declare
   v_practice record;
   v_quiz record;
   v_attempt_id uuid;
+  v_review_was_blocked boolean := false;
 begin
   if (select count(*) from public.questions) <> 0 then
     raise exception 'Student can read answer-key-bearing base questions';
@@ -137,10 +138,13 @@ begin
 
   begin
     perform * from public.get_mock_exam_attempt_review(v_attempt_id);
-    raise exception 'Unsubmitted mock exam review unexpectedly succeeded';
   exception when raise_exception then
-    null;
+    v_review_was_blocked := true;
   end;
+
+  if not v_review_was_blocked then
+    raise exception 'Unsubmitted mock exam review unexpectedly succeeded';
+  end if;
 
   perform set_config('test.mock_exam_attempt_id',v_attempt_id::text,false);
 end;
@@ -150,6 +154,10 @@ reset role;
 
 -- Simulate the server-side finalizer having submitted the attempt. The review
 -- RPC must then reveal the key to the owning student only.
+update public.mock_exam_answers
+set is_correct=true
+where attempt_id=current_setting('test.mock_exam_attempt_id')::uuid;
+
 update public.mock_exam_attempts
 set submitted_at=now(), score=100, correct_count=1, time_taken_seconds=60
 where id=current_setting('test.mock_exam_attempt_id')::uuid;
