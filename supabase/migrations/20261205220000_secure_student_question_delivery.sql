@@ -7,6 +7,47 @@ drop policy if exists "View questions of visible quizzes" on public.quiz_questio
 drop policy if exists "Students create verified own attempts" on public.question_attempts;
 drop policy if exists "Students create own attempts" on public.quiz_attempts;
 
+-- The policy needs to inspect question metadata even though student RLS
+-- deliberately hides the base question table. This helper returns only a boolean.
+create or replace function public.mock_exam_is_student_ready(p_mock_exam_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog
+as $
+  select exists (
+    select 1
+    from public.mock_exams me
+    where me.id = p_mock_exam_id
+      and exists (
+        select 1 from public.mock_exam_questions meq
+        where meq.mock_exam_id = me.id
+      )
+      and not exists (
+        select 1
+        from public.mock_exam_questions meq
+        join public.questions q on q.id = meq.question_id
+        where meq.mock_exam_id = me.id
+          and (
+            q.review_status is distinct from 'published'
+            or q.licensing_status not in ('owned', 'licensed', 'public_domain')
+            or q.question_type not in ('mcq', 'true_false')
+            or case
+              when jsonb_typeof(q.options) = 'array' then
+                q.correct_index is null
+                or q.correct_index < 0
+                or q.correct_index >= jsonb_array_length(q.options)
+              else true
+            end
+          )
+      )
+  );
+$;
+
+revoke all on function public.mock_exam_is_student_ready(uuid) from public, anon;
+grant execute on function public.mock_exam_is_student_ready(uuid) to authenticated;
+
 -- A direct mock-exam attempt insert must enforce the same publication and
 -- distribution checks as the server action; RLS cannot trust the client UI.
 drop policy if exists "Students create verified own attempts" on public.mock_exam_attempts;
@@ -26,24 +67,7 @@ create policy "Students create verified own attempts"
           where meq.mock_exam_id = me.id
         )
         and mock_exam_attempts.total_questions > 0
-        and not exists (
-          select 1
-          from public.mock_exam_questions meq
-          join public.questions q on q.id = meq.question_id
-          where meq.mock_exam_id = me.id
-            and (
-              q.review_status is distinct from 'published'
-              or q.licensing_status not in ('owned', 'licensed', 'public_domain')
-              or q.question_type not in ('mcq', 'true_false')
-              or case
-                when jsonb_typeof(q.options) = 'array' then
-                  q.correct_index is null
-                  or q.correct_index < 0
-                  or q.correct_index >= jsonb_array_length(q.options)
-                else true
-              end
-            )
-        )
+        and public.mock_exam_is_student_ready(me.id)
     )
   );
 
