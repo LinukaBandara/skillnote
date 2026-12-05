@@ -15,13 +15,11 @@ export function MockExamRunner({
   questions,
   attemptId,
   subjectId,
-  examId,
   durationMinutes,
 }: {
   questions: Question[];
   attemptId: string;
   subjectId: string;
-  examId?: string;
   durationMinutes: number;
 }) {
   const router = useRouter();
