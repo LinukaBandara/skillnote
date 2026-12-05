@@ -59,11 +59,13 @@ export default async function MockExamsListPage({
 
   const availableQuestionIds = new Set((availableQuestions ?? []).map((question) => question.id));
   const questionCounts = (attachedQuestions ?? []).reduce((counts, row) => {
+    counts[row.mock_exam_id] ??= { total: 0, available: 0 };
+    counts[row.mock_exam_id].total += 1;
     if (availableQuestionIds.has(row.question_id)) {
-      counts[row.mock_exam_id] = (counts[row.mock_exam_id] ?? 0) + 1;
+      counts[row.mock_exam_id].available += 1;
     }
     return counts;
-  }, {} as Record<string, number>);
+  }, {} as Record<string, { total: number; available: number }>);
 
   let pastAttempts: Record<string, { score: number; submitted_at: string }[]> = {};
   if (profile) {
@@ -110,7 +112,9 @@ export default async function MockExamsListPage({
       ) : (
         <ul className="space-y-3">
           {(exams ?? []).map((exam) => {
-            const qCount = questionCounts[exam.id] ?? 0;
+            const counts = questionCounts[exam.id] ?? { total: 0, available: 0 };
+            const qCount = counts.available;
+            const ready = qCount > 0 && qCount === counts.total;
             const attempts = pastAttempts[exam.id] ?? [];
             const bestScore = attempts.length > 0 ? Math.max(...attempts.map((a) => a.score)) : null;
             return (
@@ -118,17 +122,19 @@ export default async function MockExamsListPage({
                 <div>
                   <p className="font-medium text-sm mb-1">{exam.title}</p>
                   <p className="text-xs text-ink-faint">
-                    {qCount} question{qCount === 1 ? "" : "s"} · {exam.duration_minutes} min
+                    {ready ? `${qCount} question${qCount === 1 ? "" : "s"}` : `${qCount}/${counts.total} questions ready`} · {exam.duration_minutes} min
                     {bestScore !== null && ` · Best: ${bestScore}%`}
                   </p>
                 </div>
-                {qCount > 0 && profile ? (
+                {ready && profile ? (
                   <Link
                     href={`/subjects/${subjectId}/mock-exams/${exam.id}`}
                     className="btn-primary px-4 py-2 rounded-full text-sm font-medium"
                   >
                     {attempts.length > 0 ? "Retake" : "Start"}
                   </Link>
+                ) : qCount > 0 && profile ? (
+                  <span className="text-xs text-ink-faint">Under review</span>
                 ) : !profile ? (
                   <Link href="/login" className="btn-primary px-4 py-2 rounded-full text-sm font-medium">
                     Sign in
