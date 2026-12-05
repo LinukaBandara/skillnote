@@ -22,48 +22,26 @@ export async function submitQuestionAttempt(
     throw new Error("Invalid answer selection.");
   }
 
-  const { data: question, error: questionError } = await supabase
-    .from("questions")
-    .select("subject_id, topic_id, learning_outcome_id, correct_index, options, question_type")
-    .eq("id", questionId)
-    .maybeSingle();
-
-  if (questionError || !question) throw new Error("Question not found.");
-  if (question.subject_id !== subjectId) throw new Error("Question does not belong to this subject.");
-  if (question.question_type !== "mcq" && question.question_type !== "true_false") {
-    throw new Error("This question type does not support answer submission here.");
-  }
-
-  const options = Array.isArray(question.options) ? question.options : [];
-  if (options.length > 0 && selectedIndex >= options.length) {
-    throw new Error("Invalid answer selection.");
-  }
-
-  const correctIndex = Number(question.correct_index);
-  if (!Number.isInteger(correctIndex) || correctIndex < 0) {
-    throw new Error("This question is not configured for practice yet.");
-  }
-
-  const isCorrect = selectedIndex === correctIndex;
-
-  const { error: attemptError } = await supabase.from("question_attempts").insert({
-    student_id: user.id,
-    question_id: questionId,
-    selected_index: selectedIndex,
-    is_correct: isCorrect,
+  const { data: graded, error: gradingError } = await supabase.rpc("submit_practice_answer", {
+    p_question_id: questionId,
+    p_subject_id: subjectId,
+    p_selected_index: selectedIndex,
   });
 
-  if (attemptError) throw new Error("Unable to save question attempt.");
+  const result = Array.isArray(graded) ? graded[0] : graded;
+  if (gradingError || !result) {
+    throw new Error(gradingError?.message || "Unable to grade this question.");
+  }
 
-  if (question.topic_id) {
-    const { error } = await supabase.rpc("update_topic_mastery", { p_topic_id: question.topic_id });
+  if (result.topic_id) {
+    const { error } = await supabase.rpc("update_topic_mastery", { p_topic_id: result.topic_id });
     if (error) console.error("Topic mastery refresh failed", error);
   }
 
-  if (question.learning_outcome_id) {
+  if (result.learning_outcome_id) {
     const { error: masteryError } = await supabase.rpc("refresh_learning_outcome_mastery", {
       p_student_id: user.id,
-      p_learning_outcome_id: question.learning_outcome_id,
+      p_learning_outcome_id: result.learning_outcome_id,
     });
     if (masteryError) console.error("Learning outcome mastery refresh failed", masteryError);
 
