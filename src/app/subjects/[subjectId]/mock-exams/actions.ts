@@ -21,18 +21,6 @@ export async function startMockExam(examId: string) {
 
   if (examError || !exam) throw new Error("Mock exam not found.");
 
-  const { data: existing } = await supabase
-    .from("mock_exam_attempts")
-    .select("id")
-    .eq("mock_exam_id", examId)
-    .eq("student_id", user.id)
-    .is("submitted_at", null)
-    .order("started_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (existing) return existing.id as string;
-
   const { data: attachedQuestions, error: questionCountError } = await supabase
     .from("mock_exam_questions")
     .select("question_id")
@@ -53,6 +41,20 @@ export async function startMockExam(examId: string) {
   }
 
   const count = availableQuestions.length;
+
+  // Reuse an in-progress attempt only after confirming its full question set
+  // is still published and cleared for student use.
+  const { data: existing } = await supabase
+    .from("mock_exam_attempts")
+    .select("id")
+    .eq("mock_exam_id", examId)
+    .eq("student_id", user.id)
+    .is("submitted_at", null)
+    .order("started_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (existing) return existing.id as string;
 
   const { data: attempt, error: attemptError } = await supabase
     .from("mock_exam_attempts")
