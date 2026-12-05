@@ -19,8 +19,8 @@ export default async function QuizPage({
   if (!quiz) notFound();
 
   const { data: questions } = await supabase
-    .from("quiz_questions")
-    .select("*")
+    .from("student_quiz_questions")
+    .select("id, quiz_id, question, options, position")
     .eq("quiz_id", quizId)
     .order("position");
 
