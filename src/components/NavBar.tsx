@@ -27,13 +27,19 @@ export default async function NavBar() {
 
   return (
     <header className="sticky top-0 z-10 bg-bg-warm/80 backdrop-blur-md border-b border-rule">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+      >
+        Skip to content
+      </a>
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5">
           <Logo size={30} />
           <span className="text-[15px] font-bold tracking-tight text-ink">Skill Note</span>
         </Link>
 
-        <nav className="flex items-center gap-7 text-sm">
+        <nav aria-label="Main navigation" className="flex items-center gap-7 text-sm">
           <Link href="/subjects" className="hidden sm:block text-ink-soft hover:text-ink transition-colors">
             Subjects
           </Link>
