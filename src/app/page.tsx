@@ -123,7 +123,7 @@ export default async function Home() {
                 <div className="bg-white border border-rule rounded-2xl mt-3 p-5">
                   <div className="flex items-center justify-between mb-4">
                     <span className="text-sm font-semibold">Example focus list</span>
-                    <span className="text-[11px] text-cobalt">View plan →</span>
+                    <Link href="/study-plan" className="text-[11px] font-medium text-cobalt hover:underline">View plan →</Link>
                   </div>
                   <div className="space-y-3">
                     <div className="flex items-center gap-3">
@@ -280,11 +280,11 @@ export default async function Home() {
           </div>
           <div className="gradient-card-3 p-7 min-h-[270px] flex flex-col justify-between">
             <div>
-              <div className="text-xs opacity-65">PERFORMANCE</div>
+              <div className="text-xs opacity-65">EXAMPLE PERFORMANCE</div>
               <div className="text-3xl font-semibold mt-8">84% accuracy</div>
               <p className="text-sm leading-6 opacity-75 mt-2">See what is improving and where marks are still slipping.</p>
             </div>
-            <div className="text-xs opacity-65">Based on your actual attempts</div>
+            <div className="text-xs opacity-65">Illustrative sample · not live student data</div>
           </div>
         </div>
       </section>
@@ -382,7 +382,7 @@ export default async function Home() {
                 <div className="h-10 w-10 rounded-full bg-cobalt/10 text-cobalt flex items-center justify-center text-xs font-bold">✓</div>
               </div>
               <div className="mt-7 flex items-center justify-between text-[10px] text-ink-faint">
-                <span>Verified achievement</span>
+                <span>Achievement preview</span>
                 <span>EXAMPLE · NOT ISSUED</span>
               </div>
               <Link href="/subjects" className="inline-flex mt-6 text-sm font-medium text-cobalt">Explore learning <span className="ml-2">→</span></Link>
