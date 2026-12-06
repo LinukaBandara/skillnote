@@ -68,7 +68,8 @@ export function MobileNav({ activeHref, isStaff = false }: { activeHref: string;
           <Link
             key={item.href}
             href={item.href}
-            aria-current={isActive ? "page" : undefined}\n            className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-14 text-[10px] ${
+            aria-current={isActive ? "page" : undefined}
+            className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-14 text-[10px] ${
               isActive ? "text-cobalt" : "text-ink-faint"
             }`}
           >
