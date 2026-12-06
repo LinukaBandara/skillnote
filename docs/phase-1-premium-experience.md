@@ -98,3 +98,8 @@ The existing application also has dedicated routes for dashboard, subjects, stud
 - Improved the homepage subject-count fallback so a failed/unavailable count does not falsely report that zero subjects exist.
 - Verified the edited homepage file contains the disclosure and example-credential label, and no longer contains the hard-coded subject lists.
 - No database, authentication, RLS, or production changes were made.
+
+### Accessibility pass
+- Added a keyboard-visible “Skip to content” link in the public header.
+- Added the matching `main-content` landmark target.
+- Added accessible labels to the primary and footer navigation landmarks.
