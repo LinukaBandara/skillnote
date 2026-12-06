@@ -62,7 +62,7 @@ export default async function TeacherWorkspacePage() {
                 const role = assignments?.find((item) => item.course_id === course.id)?.assignment_role ?? "teacher";
                 return <div key={course.id} className="border-b border-rule py-4 flex items-center justify-between gap-4"><div><p className="font-medium">{course.title}</p><p className="text-xs text-ink-soft mt-1">{role} · {course.published ? "Published" : "Draft"}</p></div><Link href={`/courses/${course.id}`} className="text-sm text-ink-soft hover:text-cobalt">Open</Link></div>;
               })}
-              {!courses?.length && <p className="py-6 text-sm text-ink-soft">No courses are assigned to you yet.</p>}
+              {!courses?.length && <div className="py-6"><p className="text-sm text-ink-soft">No courses are assigned to you yet.</p><Link href="/admin/courses" className="inline-flex mt-3 text-sm font-medium text-cobalt hover:underline">Open course builder →</Link></div>}
             </div>
           </section>
 
@@ -70,7 +70,7 @@ export default async function TeacherWorkspacePage() {
             <div className="flex items-center justify-between mb-4"><h2 className="font-semibold">Classes</h2><Link href="/admin/institutes" className="text-sm text-cobalt">Institute management</Link></div>
             <div className="border-t border-rule">
               {(classes ?? []).map((item) => <div key={item.id} className="border-b border-rule py-4"><p className="font-medium">{item.name}</p><p className="text-xs text-ink-soft mt-1">{item.al_year ? `A/L Year ${item.al_year}` : "A/L class"}{item.academic_year ? ` · ${item.academic_year}` : ""}</p></div>)}
-              {!classes?.length && <p className="py-6 text-sm text-ink-soft">No institute classes are available.</p>}
+              {!classes?.length && <div className="py-6"><p className="text-sm text-ink-soft">No institute classes are available for this account yet.</p><Link href="/admin/institutes" className="inline-flex mt-3 text-sm font-medium text-cobalt hover:underline">View institute management →</Link></div>}
             </div>
           </section>
         </div>

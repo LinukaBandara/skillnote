@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 
-const APP_PREFIXES = ["/dashboard", "/admin", "/onboarding", "/practice", "/certificates", "/study-plan", "/notifications"];
+const APP_PREFIXES = ["/dashboard", "/admin", "/onboarding", "/practice", "/certificates", "/study-plan", "/notifications", "/teacher", "/skill-insights"];
 
 export default async function Footer() {
   const headersList = await headers();
@@ -12,7 +12,7 @@ export default async function Footer() {
     <footer className="border-t border-rule mt-auto">
       <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ink-faint">
         <p>© {new Date().getFullYear()} Skill Note</p>
-        <nav className="flex items-center gap-6">
+        <nav aria-label="Footer navigation" className="flex items-center gap-6">
           <Link href="/privacy" className="hover:text-ink transition-colors">Privacy</Link>
           <Link href="/terms" className="hover:text-ink transition-colors">Terms</Link>
           <a href="mailto:support@skillnote.lk" className="hover:text-ink transition-colors">Support</a>

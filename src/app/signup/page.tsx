@@ -22,7 +22,7 @@ export default async function SignupPage({
           <p className="text-ink-soft text-sm mb-7">Track your syllabus, practice, and progress.</p>
 
           {error && (
-            <p className="mb-5 text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-2.5">
+            <p role="alert" aria-live="polite" className="mb-5 text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-2.5">
               {error}
             </p>
           )}
@@ -30,15 +30,15 @@ export default async function SignupPage({
           <form action={signup} className="space-y-4">
             <div>
               <label className="field-label" htmlFor="full_name">Full name</label>
-              <input id="full_name" name="full_name" type="text" required className="field" placeholder="Nimesha Perera" />
+              <input id="full_name" name="full_name" type="text" autoComplete="name" required className="field" placeholder="Nimesha Perera" />
             </div>
             <div>
               <label className="field-label" htmlFor="email">Email</label>
-              <input id="email" name="email" type="email" required className="field" placeholder="you@example.com" />
+              <input id="email" name="email" type="email" autoComplete="email" inputMode="email" required className="field" placeholder="you@example.com" />
             </div>
             <div>
               <label className="field-label" htmlFor="password">Password</label>
-              <input id="password" name="password" type="password" required minLength={6} className="field" placeholder="At least 6 characters" />
+              <input id="password" name="password" type="password" autoComplete="new-password" required minLength={6} className="field" placeholder="At least 6 characters" />
             </div>
             <button type="submit" className="w-full btn-primary py-3 rounded-full mt-2 font-medium text-sm">
               Create account

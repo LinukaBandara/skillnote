@@ -6,7 +6,7 @@ import NextTopLoader from "nextjs-toploader";
 
 export const metadata: Metadata = {
   title: "Skill Note — Smart learning for Sri Lankan A/L students",
-  description: "Learn. Practice. Improve. Syllabus tracking, past papers, and performance insights for G.C.E. Advanced Level students.",
+  description: "Learn. Practice. Improve. Syllabus tracking, question practice, mock exams, and performance insights for Sri Lankan G.C.E. Advanced Level students.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -15,7 +15,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col font-sans">
         <NextTopLoader color="#2C4BE0" height={2.5} showSpinner={false} shadow="0 0 8px #2C4BE0" />
         <NavBar />
-        <main className="flex-1">{children}</main>
+        <main id="main-content" className="flex-1">{children}</main>
         <Footer />
       </body>
     </html>

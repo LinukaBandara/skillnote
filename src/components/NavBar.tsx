@@ -4,7 +4,7 @@ import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { logout } from "@/app/auth/actions";
 import { Logo } from "@/components/Logo";
 
-const APP_SHELL_PREFIXES = ["/dashboard", "/admin", "/onboarding", "/practice", "/certificates", "/study-plan", "/notifications"];
+const APP_SHELL_PREFIXES = ["/dashboard", "/admin", "/onboarding", "/practice", "/certificates", "/study-plan", "/notifications", "/teacher", "/skill-insights"];
 const DUAL_PURPOSE_PREFIXES = ["/subjects"];
 
 export default async function NavBar() {
@@ -27,20 +27,29 @@ export default async function NavBar() {
 
   return (
     <header className="sticky top-0 z-10 bg-bg-warm/80 backdrop-blur-md border-b border-rule">
-      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+      >
+        Skip to content
+      </a>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <Link href="/" className="flex items-center gap-2.5 shrink-0">
           <Logo size={30} />
           <span className="text-[15px] font-bold tracking-tight text-ink">Skill Note</span>
         </Link>
 
-        <nav className="flex items-center gap-7 text-sm">
-          <Link href="/subjects" className="hidden sm:block text-ink-soft hover:text-ink transition-colors">
+        <nav aria-label="Main navigation" className="flex items-center gap-3 sm:gap-7 text-xs sm:text-sm">
+          <Link
+            href="/subjects"
+            className={`${profile ? "hidden sm:block" : "block"} text-ink-soft hover:text-ink transition-colors`}
+          >
             Subjects
           </Link>
 
           {profile ? (
             <>
-              <Link href="/dashboard" className="text-ink-soft hover:text-ink transition-colors">
+              <Link href="/dashboard" className="text-ink-soft hover:text-ink transition-colors whitespace-nowrap">
                 {isStaff ? "Teacher dashboard" : "My dashboard"}
               </Link>
               {isStaff && (
@@ -49,14 +58,14 @@ export default async function NavBar() {
                 </Link>
               )}
               <form action={logout}>
-                <button className="text-ink-soft hover:text-ink transition-colors">
+                <button className="text-ink-soft hover:text-ink transition-colors whitespace-nowrap">
                   Sign out
                 </button>
               </form>
             </>
           ) : (
             <>
-              <Link href="/login" className="text-ink-soft hover:text-ink transition-colors">
+              <Link href="/login" className="text-ink-soft hover:text-ink transition-colors whitespace-nowrap">
                 Sign in
               </Link>
               <Link
