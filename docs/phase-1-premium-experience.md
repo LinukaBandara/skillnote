@@ -112,3 +112,11 @@ The existing application also has dedicated routes for dashboard, subjects, stud
 - Kept `/subjects` as a deliberate dual-purpose route: public navigation when logged out and AppShell navigation when signed in.
 - Confirmed both updated component files contain the new route exclusions on the feature branch.
 - No route behavior, permissions, authentication, database, or production settings were changed.
+
+
+### Metadata and mobile navigation pass
+- Updated the site description to match the existing syllabus tracking, question practice, mock exam, and performance insight capabilities; removed the inaccurate past-paper claim.
+- Made the public Subjects link visible to logged-out visitors on narrow screens and reduced mobile navigation gaps/type sizing to protect the header layout.
+- Kept Subjects hidden in the signed-in public header because authenticated users use the application shell for workspace navigation.
+- Tightened horizontal header padding on mobile and prevented the brand/dashboard/sign-out labels from wrapping.
+- Change committed as `a424cce73bebaf7a223b897bcec6da6dcd2480ff`; lint/build and the corresponding Vercel preview deployment are running for this latest commit.
