@@ -4,7 +4,7 @@ import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { logout } from "@/app/auth/actions";
 import { Logo } from "@/components/Logo";
 
-const APP_SHELL_PREFIXES = ["/dashboard", "/admin", "/onboarding", "/practice", "/certificates", "/study-plan", "/notifications"];
+const APP_SHELL_PREFIXES = ["/dashboard", "/admin", "/onboarding", "/practice", "/certificates", "/study-plan", "/notifications", "/teacher", "/skill-insights"];
 const DUAL_PURPOSE_PREFIXES = ["/subjects"];
 
 export default async function NavBar() {
