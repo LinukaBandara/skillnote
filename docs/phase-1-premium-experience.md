@@ -120,3 +120,11 @@ The existing application also has dedicated routes for dashboard, subjects, stud
 - Kept Subjects hidden in the signed-in public header because authenticated users use the application shell for workspace navigation.
 - Tightened horizontal header padding on mobile and prevented the brand/dashboard/sign-out labels from wrapping.
 - Change committed as `a424cce73bebaf7a223b897bcec6da6dcd2480ff`; lint/build and the corresponding Vercel preview deployment are running for this latest commit.
+
+
+### Authentication, onboarding, and mobile workspace accessibility pass
+- Added browser autofill hints for name, email, current password, and new password fields; email fields also expose the email input mode on mobile keyboards.
+- Made authentication error messages announce themselves to assistive technology.
+- Added visible keyboard-focus rings to the visually styled radio and subject-selection controls in onboarding, without changing form names, values, or server-side validation.
+- Added an accessible label to the mobile workspace navigation, exposed the active destination with `aria-current="page"`, and ensured each bottom-navigation item has a minimum touch height.
+- Changes are isolated to presentation and semantics; authentication, onboarding actions, and database behavior were not changed.
