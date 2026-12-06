@@ -89,3 +89,12 @@ The existing application also has dedicated routes for dashboard, subjects, stud
 - Confirmed the app uses Next.js 16.3.4, React 19.2.8, TypeScript, Tailwind CSS 4, and Supabase SSR.
 - Created isolated branch `phase-1-premium-experience` from current `main`.
 - No production changes were made.
+
+### First implementation pass
+- Added an explicit “Illustrative preview · sample data” disclosure to the homepage dashboard preview.
+- Renamed preview labels so mastery, practice accuracy, revision totals, focus tasks, syllabus progress, and mock readiness are not confused with live student analytics.
+- Reworked the certificate panel to show an example layout and explicitly state that it is not an issued credential; removed the fake certificate identifier.
+- Replaced hard-coded stream subject lists with copy that directs visitors to the live subject catalogue, which is sourced from the database.
+- Improved the homepage subject-count fallback so a failed/unavailable count does not falsely report that zero subjects exist.
+- Verified the edited homepage file contains the disclosure and example-credential label, and no longer contains the hard-coded subject lists.
+- No database, authentication, RLS, or production changes were made.
