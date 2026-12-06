@@ -47,7 +47,7 @@ The proposed migration was checked against the actual production column names an
 - Course quiz grading checks published course, enrollment, question count, option configuration, and selected indexes.
 - Mock-exam start checks the complete attached question set; the RLS insert policy independently checks readiness.
 - Mock-exam review checks attempt ownership and submission before returning answer keys.
-- The new mock-exam readiness helper returns only a boolean, uses a fixed `pg_catalog` search path and fully qualified table references, and is not executable by `PUBLIC` or `anon`.
+- The new mock-exam readiness helper returns only a boolean, uses a fixed `pg_catalog` search path and fully qualified table references, and requires a non-null authenticated user; it is not executable by `PUBLIC` or `anon`.
 
 The views use an explicit safe-column projection and a security barrier. They intentionally remain owner-executed views because enabling invoker security without a separate column-level privilege/RLS design would make the base-table policy block student reads. The view definitions must remain tightly allow-listed; never add answer keys, explanations, model answers, or review metadata to the student views.
 
@@ -83,7 +83,7 @@ This is not safe to fix by guessing migration versions, replaying old DDL, bulk 
 ## Remaining account/dashboard checks
 
 - Supabase Auth leaked-password protection is disabled. It must be enabled in the Supabase Auth dashboard; the available project tools do not expose this Auth setting.
-- Eight authenticated-callable `SECURITY DEFINER` functions remain advisor warnings: `check_rate_limit`, `create_notification`, `current_institute_id`, `current_role_name`, `finalize_mock_exam_attempt`, `is_admin`, `is_teacher_or_above`, and `update_topic_mastery`. Their current authorization logic was inspected; do not blanket-revoke execution because application policies/RPC flows depend on some of them. A separate targeted hardening pass should review caller needs and move internal-only functions out of the exposed API schema where practical.
+- The current production advisor reports eight authenticated-callable `SECURITY DEFINER` functions: `check_rate_limit`, `create_notification`, `current_institute_id`, `current_role_name`, `finalize_mock_exam_attempt`, `is_admin`, `is_teacher_or_above`, and `update_topic_mastery`. Their current authorization logic was inspected; do not blanket-revoke execution because application policies/RPC flows depend on some of them. The proposed migration adds four more authenticated-callable `SECURITY DEFINER` functions (`mock_exam_is_student_ready`, `submit_practice_answer`, `submit_course_quiz_attempt`, and `get_mock_exam_attempt_review`), so a post-migration advisor scan may report additional warnings. Each new function has an explicit authentication/ownership or limited-boolean check, but these warnings should be reviewed deliberately rather than dismissed. A separate targeted hardening pass should review caller needs and move internal-only functions out of the exposed API schema where practical.
 - Multiple-permissive-policy and unused-index advisories remain unmodified. They require table-by-table analysis; no bulk policy removal or index deletion is justified by this audit.
 
 ## Phase 0 disposition
