@@ -16,7 +16,8 @@ stable
 security definer
 set search_path = pg_catalog
 as $function$
-  select exists (
+  select auth.uid() is not null
+    and exists (
     select 1
     from public.mock_exams me
     where me.id = p_mock_exam_id
