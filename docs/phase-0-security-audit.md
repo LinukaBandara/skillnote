@@ -51,6 +51,8 @@ The proposed migration was checked against the actual production column names an
 
 The views use an explicit safe-column projection and a security barrier. They intentionally remain owner-executed views because enabling invoker security without a separate column-level privilege/RLS design would make the base-table policy block student reads. The view definitions must remain tightly allow-listed; never add answer keys, explanations, model answers, or review metadata to the student views.
 
+A read-only scan of existing public views found no view definitions referencing answer-key columns. The only existing public functions found referencing `correct_index` were the mock-exam finalizer (returns score/count/time only) and the adaptive-practice selector (returns question IDs and ranking scores only); neither returns an answer key. The new grading and review RPCs in the PR are the only newly introduced paths that return immediate feedback or post-submission review, and both validate the authenticated user and the relevant question/attempt state.
+
 ## CI validation
 
 The PR's GitHub Actions checks for commit `3c3a5da3609c733907d4b17d3fc42bfdd36b9163` completed successfully:
