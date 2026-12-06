@@ -128,3 +128,12 @@ The existing application also has dedicated routes for dashboard, subjects, stud
 - Added visible keyboard-focus rings to the visually styled radio and subject-selection controls in onboarding, without changing form names, values, or server-side validation.
 - Added an accessible label to the mobile workspace navigation, exposed the active destination with `aria-current="page"`, and ensured each bottom-navigation item has a minimum touch height.
 - Changes are isolated to presentation and semantics; authentication, onboarding actions, and database behavior were not changed.
+
+
+### Student and staff empty-state pass
+- Reworked the student dashboard's no-activity state into a clear explanation plus a direct link to the student's syllabus tracker.
+- Added actionable first-use guidance to Skill Insights when mock readiness, recommendations, or outcome mastery have not yet been established. Each state links students to subject discovery rather than leaving them at a dead end.
+- Added direct next-step links to the teacher workspace when no courses or institute classes are assigned.
+- Kept all changes presentation-only; no query, role, permission, database, or authentication behavior was changed.
+- Audited the App Router page tree to confirm the destinations used by these new empty-state links exist: `/subjects`, `/admin/courses`, and `/admin/institutes`.
+- Latest feature-branch head before this documentation update: `424792974901e9e68561de19bc378e326e4f3d4c`. Vercel Preview Comments passed; GitHub quality workflow and Vercel deployment were still running at the time of this log update.
