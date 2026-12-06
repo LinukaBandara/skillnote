@@ -33,10 +33,10 @@ const features = [
 ];
 
 const streams = [
-  ["SCI", "Science", "Physics · Chemistry · Biology · Combined Mathematics"],
-  ["COM", "Commerce", "Accounting · Business Studies · Economics"],
-  ["ART", "Arts", "Languages · History · Geography · Arts subjects"],
-  ["TEC", "Technology", "Engineering Technology · Science for Technology · ICT"],
+  ["SCI", "Science", "Browse the subjects currently listed in the Science stream."],
+  ["COM", "Commerce", "Browse the subjects currently listed in the Commerce stream."],
+  ["ART", "Arts", "Browse the subjects currently listed in the Arts stream."],
+  ["TEC", "Technology", "Browse the subjects currently listed in the Technology stream."],
 ];
 
 export default async function Home() {
