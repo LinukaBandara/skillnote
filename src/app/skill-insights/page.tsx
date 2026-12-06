@@ -126,9 +126,14 @@ export default async function SkillInsightsPage() {
                 )}
               </>
             ) : (
-              <p className="text-sm text-ink-soft border-l-2 border-rule pl-4 py-1">
-                Complete some practice questions and Skill Note will build your mock-readiness profile.
-              </p>
+              <div className="border border-dashed border-rule rounded-2xl p-5">
+                <p className="text-sm text-ink-soft mb-3">
+                  Your mock-readiness profile appears after you complete practice. Start with a subject you are studying.
+                </p>
+                <Link href="/subjects" className="inline-flex text-sm font-medium text-cobalt hover:underline">
+                  Choose a subject to practise →
+                </Link>
+              </div>
             )}
           </div>
         </section>
@@ -139,9 +144,14 @@ export default async function SkillInsightsPage() {
             <Link href="/subjects" className="text-xs text-ink-faint hover:text-ink">Browse subjects</Link>
           </div>
           {(recommendations ?? []).length === 0 ? (
-            <p className="text-sm text-ink-soft border-l-2 border-rule pl-4 py-1">
-              Complete some practice questions and Skill Note will build recommendations from your real performance.
-            </p>
+            <div className="border border-dashed border-rule rounded-2xl p-5">
+              <p className="text-sm text-ink-soft mb-3">
+                Recommendations are based on your actual attempts. Complete a practice set to generate your first priorities.
+              </p>
+              <Link href="/subjects" className="inline-flex text-sm font-medium text-cobalt hover:underline">
+                Browse subjects →
+              </Link>
+            </div>
           ) : (
             <div className="border-t border-rule">
               {(recommendations ?? []).map((item) => {
@@ -166,7 +176,12 @@ export default async function SkillInsightsPage() {
         <section>
           <h2 className="section-label mb-4">Outcome mastery</h2>
           {(mastery ?? []).length === 0 ? (
-            <p className="text-sm text-ink-soft border-l-2 border-rule pl-4 py-1">No outcome mastery has been established yet.</p>
+            <div className="border border-dashed border-rule rounded-2xl p-5">
+              <p className="text-sm text-ink-soft mb-3">Outcome mastery builds as you answer questions linked to syllabus learning outcomes.</p>
+              <Link href="/subjects" className="inline-flex text-sm font-medium text-cobalt hover:underline">
+                Start practising →
+              </Link>
+            </div>
           ) : (
             <div className="border-t border-rule">
               {(mastery ?? []).map((item) => {
