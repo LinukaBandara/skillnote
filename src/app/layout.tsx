@@ -6,7 +6,7 @@ import NextTopLoader from "nextjs-toploader";
 
 export const metadata: Metadata = {
   title: "Skill Note — Smart learning for Sri Lankan A/L students",
-  description: "Learn. Practice. Improve. Syllabus tracking, past papers, and performance insights for G.C.E. Advanced Level students.",
+  description: "Learn. Practice. Improve. Syllabus tracking, question practice, mock exams, and performance insights for Sri Lankan G.C.E. Advanced Level students.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
