@@ -103,3 +103,12 @@ The existing application also has dedicated routes for dashboard, subjects, stud
 - Added a keyboard-visible “Skip to content” link in the public header.
 - Added the matching `main-content` landmark target.
 - Added accessible labels to the primary and footer navigation landmarks.
+
+
+### Navigation shell consistency pass
+- Audited the existing public header/footer visibility rules against the App Router pages.
+- Found that `/teacher` and `/skill-insights` render the authenticated AppShell but were missing from the public NavBar and Footer exclusion lists.
+- Added both route prefixes to the shared-shell exclusions so authenticated workspace pages do not render duplicate public navigation/footer chrome.
+- Kept `/subjects` as a deliberate dual-purpose route: public navigation when logged out and AppShell navigation when signed in.
+- Confirmed both updated component files contain the new route exclusions on the feature branch.
+- No route behavior, permissions, authentication, database, or production settings were changed.
