@@ -48,7 +48,7 @@ export default async function OnboardingPage() {
                   defaultChecked={y === currentYear + 1}
                   className="peer sr-only"
                 />
-                <div className="text-center py-2.5 rounded-full border border-rule text-sm cursor-pointer peer-checked:bg-ink peer-checked:text-white peer-checked:border-ink transition-colors">
+                <div className="text-center py-2.5 rounded-full border border-rule text-sm cursor-pointer peer-checked:bg-ink peer-checked:text-white peer-checked:border-ink peer-focus-visible:ring-2 peer-focus-visible:ring-cobalt peer-focus-visible:ring-offset-2 transition-colors">
                   {y}
                 </div>
               </label>
@@ -62,7 +62,7 @@ export default async function OnboardingPage() {
             {(["english", "sinhala", "tamil"] as const).map((m) => (
               <label key={m} className="flex-1">
                 <input type="radio" name="medium" value={m} defaultChecked={m === "english"} className="peer sr-only" />
-                <div className="text-center py-2.5 rounded-full border border-rule text-sm capitalize cursor-pointer peer-checked:bg-ink peer-checked:text-white peer-checked:border-ink transition-colors">
+                <div className="text-center py-2.5 rounded-full border border-rule text-sm capitalize cursor-pointer peer-checked:bg-ink peer-checked:text-white peer-checked:border-ink peer-focus-visible:ring-2 peer-focus-visible:ring-cobalt peer-focus-visible:ring-offset-2 transition-colors">
                   {m}
                 </div>
               </label>
@@ -86,7 +86,7 @@ export default async function OnboardingPage() {
                   defaultChecked={code === "en"}
                   className="peer sr-only"
                 />
-                <div className="text-center py-2.5 rounded-full border border-rule text-sm cursor-pointer peer-checked:bg-ink peer-checked:text-white peer-checked:border-ink transition-colors">
+                <div className="text-center py-2.5 rounded-full border border-rule text-sm cursor-pointer peer-checked:bg-ink peer-checked:text-white peer-checked:border-ink peer-focus-visible:ring-2 peer-focus-visible:ring-cobalt peer-focus-visible:ring-offset-2 transition-colors">
                   {label}
                 </div>
               </label>
@@ -112,7 +112,7 @@ export default async function OnboardingPage() {
                           value={subject.id}
                           className="peer sr-only"
                         />
-                        <div className="px-3.5 py-2 rounded-full border border-rule text-sm cursor-pointer peer-checked:bg-ink peer-checked:text-white peer-checked:border-ink transition-colors">
+                        <div className="px-3.5 py-2 rounded-full border border-rule text-sm cursor-pointer peer-checked:bg-ink peer-checked:text-white peer-checked:border-ink peer-focus-visible:ring-2 peer-focus-visible:ring-cobalt peer-focus-visible:ring-offset-2 transition-colors">
                           {subject.name}
                         </div>
                       </label>
