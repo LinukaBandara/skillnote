@@ -22,7 +22,7 @@ export default async function LoginPage({
           <p className="text-ink-soft text-sm mb-7">Sign in to continue your A/L journey.</p>
 
           {error && (
-            <p className="mb-5 text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-2.5">
+            <p role="alert" aria-live="polite" className="mb-5 text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-2.5">
               {error}
             </p>
           )}
@@ -30,11 +30,11 @@ export default async function LoginPage({
           <form action={login} className="space-y-4">
             <div>
               <label className="field-label" htmlFor="email">Email</label>
-              <input id="email" name="email" type="email" required className="field" placeholder="you@example.com" />
+              <input id="email" name="email" type="email" autoComplete="email" inputMode="email" required className="field" placeholder="you@example.com" />
             </div>
             <div>
               <label className="field-label" htmlFor="password">Password</label>
-              <input id="password" name="password" type="password" required className="field" placeholder="••••••••" />
+              <input id="password" name="password" type="password" autoComplete="current-password" required className="field" placeholder="••••••••" />
             </div>
             <button type="submit" className="w-full btn-primary py-3 rounded-full mt-2 font-medium text-sm">
               Sign in
