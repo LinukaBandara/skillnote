@@ -188,9 +188,14 @@ export default async function DashboardPage() {
               {/* Continue Learning table */}
               <h2 className="section-label mb-4">Continue Learning</h2>
               {recentActivity.length === 0 ? (
-                <p className="text-ink-soft text-sm border-l-2 border-rule pl-4 py-1">
-                  No recent activity yet — mark a topic&rsquo;s status in your syllabus tracker to see it here.
-                </p>
+                <div className="border border-dashed border-rule rounded-2xl p-6 mb-8">
+                  <p className="text-ink-soft text-sm mb-3">
+                    Your study activity will appear here after you update a topic or complete a practice question.
+                  </p>
+                  <Link href={continueHref} className="inline-flex text-sm font-medium text-cobalt hover:underline">
+                    Open your syllabus tracker →
+                  </Link>
+                </div>
               ) : (
                 <div className="border-t border-rule">
                   <div className="grid grid-cols-[1.5fr_1.5fr_0.8fr_1fr_0.8fr] text-xs text-ink-faint py-2 border-b border-rule">
