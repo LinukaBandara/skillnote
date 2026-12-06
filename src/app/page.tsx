@@ -86,9 +86,12 @@ export default async function Home() {
             <div className="relative">
               <div className="absolute -inset-5 rounded-[32px] bg-cobalt/5 blur-2xl" />
               <div className="clay relative p-4 sm:p-6">
+                <div className="flex items-center justify-between px-2 pb-3">
+                  <span className="rounded-full border border-cobalt/20 bg-cobalt/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-cobalt">Illustrative preview · sample data</span>
+                </div>
                 <div className="flex items-center justify-between px-2 pb-5">
                   <div>
-                    <div className="text-xs text-ink-faint">MY PROGRESS</div>
+                    <div className="text-xs text-ink-faint">SAMPLE STUDY OVERVIEW</div>
                     <div className="text-lg font-semibold mt-1">Study overview</div>
                   </div>
                   <div className="h-9 w-9 rounded-full bg-bg-warm flex items-center justify-center text-xs font-semibold text-cobalt">SN</div>
@@ -96,10 +99,10 @@ export default async function Home() {
                 <div className="clay-inset p-5">
                   <div className="flex items-end justify-between">
                     <div>
-                      <div className="text-xs text-ink-faint">Overall mastery</div>
+                      <div className="text-xs text-ink-faint">Example mastery</div>
                       <div className="text-4xl font-semibold tracking-[-0.04em] mt-1">72%</div>
                     </div>
-                    <div className="text-xs font-medium text-sage">+8.4% this month</div>
+                    <div className="text-xs font-medium text-sage">Illustrative trend</div>
                   </div>
                   <div className="mt-5 h-2 rounded-full bg-white overflow-hidden">
                     <div className="h-full rounded-full bg-cobalt w-[72%]" />
@@ -107,19 +110,19 @@ export default async function Home() {
                 </div>
                 <div className="grid grid-cols-2 gap-3 mt-3">
                   <div className="bg-cobalt text-white rounded-2xl p-5">
-                    <div className="text-[10px] uppercase tracking-widest opacity-70">Practice</div>
+                    <div className="text-[10px] uppercase tracking-widest opacity-70">Sample practice</div>
                     <div className="text-3xl font-semibold mt-3">84%</div>
                     <div className="text-xs opacity-70 mt-1">recent accuracy</div>
                   </div>
                   <div className="bg-white border border-rule rounded-2xl p-5">
-                    <div className="text-[10px] uppercase tracking-widest text-ink-faint">Revision</div>
+                    <div className="text-[10px] uppercase tracking-widest text-ink-faint">Sample revision</div>
                     <div className="text-3xl font-semibold mt-3">12</div>
                     <div className="text-xs text-ink-soft mt-1">topics due</div>
                   </div>
                 </div>
                 <div className="bg-white border border-rule rounded-2xl mt-3 p-5">
                   <div className="flex items-center justify-between mb-4">
-                    <span className="text-sm font-semibold">Today&apos;s focus</span>
+                    <span className="text-sm font-semibold">Example focus list</span>
                     <span className="text-[11px] text-cobalt">View plan →</span>
                   </div>
                   <div className="space-y-3">
@@ -213,8 +216,8 @@ export default async function Home() {
             <div className="clay p-5 sm:p-7">
               <div className="flex items-center justify-between border-b border-rule pb-5">
                 <div>
-                  <div className="text-xs text-ink-faint">CHEMISTRY</div>
-                  <div className="font-semibold mt-1">Syllabus progress</div>
+                  <div className="text-xs text-ink-faint">SAMPLE · CHEMISTRY</div>
+                  <div className="font-semibold mt-1">Example syllabus progress</div>
                 </div>
                 <span className="text-2xl font-semibold">64%</span>
               </div>
@@ -250,7 +253,7 @@ export default async function Home() {
       {/* Practice + intelligence */}
       <section className="max-w-6xl mx-auto px-6 py-24 md:py-32">
         <div className="text-center max-w-2xl mx-auto">
-          <div className="section-label mb-4">02 · Practice engine</div>
+          <div className="section-label mb-4">02 · Practice engine · illustrative examples</div>
           <h2 className="text-3xl md:text-5xl leading-tight">Practise the things that need you.</h2>
           <p className="mt-5 text-ink-soft leading-7">
             Your question history becomes useful data. Skill Note can identify
@@ -307,7 +310,7 @@ export default async function Home() {
             <div className="rounded-[24px] border border-white/10 bg-white/[0.06] p-6 sm:p-8">
               <div className="flex items-end justify-between">
                 <div>
-                  <div className="text-xs opacity-45 uppercase tracking-widest">Mock readiness</div>
+                  <div className="text-xs opacity-45 uppercase tracking-widest">Example mock readiness</div>
                   <div className="text-6xl font-semibold tracking-[-0.05em] mt-2">68<span className="text-2xl opacity-40">%</span></div>
                 </div>
                 <div className="text-right">
@@ -340,7 +343,7 @@ export default async function Home() {
       <section className="max-w-6xl mx-auto px-6 py-24 md:py-32">
         <div className="grid md:grid-cols-2 gap-5">
           <div className="clay p-7 md:p-9">
-            <div className="section-label">04 · Study plan</div>
+            <div className="section-label">04 · Study plan · example tasks</div>
             <h2 className="text-3xl mt-5">A revision list that reacts to your progress.</h2>
             <p className="text-sm text-ink-soft leading-6 mt-4">
               Turn weak outcomes and revision flags into practical next steps.
@@ -363,24 +366,24 @@ export default async function Home() {
           </div>
 
           <div className="clay p-7 md:p-9">
-            <div className="section-label">05 · Progress you can prove</div>
-            <h2 className="text-3xl mt-5">Finish a course. Earn a certificate.</h2>
+            <div className="section-label">05 · Certificates</div>
+            <h2 className="text-3xl mt-5">A clear record of completed learning.</h2>
             <p className="text-sm text-ink-soft leading-6 mt-4">
-              Completed learning can lead to a certificate with a public
-              verification flow, making achievements easier to validate.
+              Where certificate issuance is enabled, completed learning can be
+              represented with a certificate and a public verification flow.
             </p>
             <div className="mt-8 rounded-2xl border border-rule bg-surface p-5">
               <div className="flex justify-between items-start">
                 <div>
                   <div className="text-[9px] uppercase tracking-[0.16em] text-ink-faint">SKILL NOTE</div>
-                  <div className="font-semibold mt-3">Course completion</div>
-                  <div className="text-xs text-ink-soft mt-1">Advanced Level Chemistry</div>
+                  <div className="font-semibold mt-3">Example certificate layout</div>
+                  <div className="text-xs text-ink-soft mt-1">Illustrative course title · not an issued credential</div>
                 </div>
                 <div className="h-10 w-10 rounded-full bg-cobalt/10 text-cobalt flex items-center justify-center text-xs font-bold">✓</div>
               </div>
               <div className="mt-7 flex items-center justify-between text-[10px] text-ink-faint">
                 <span>Verified achievement</span>
-                <span>SN-AL-2048</span>
+                <span>EXAMPLE · NOT ISSUED</span>
               </div>
               <Link href="/subjects" className="inline-flex mt-6 text-sm font-medium text-cobalt">Explore learning <span className="ml-2">→</span></Link>
             </div>
