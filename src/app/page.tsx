@@ -157,7 +157,7 @@ export default async function Home() {
             <span className="font-semibold text-ink">One learning system.</span> From your first topic to your next mock exam.
           </p>
           <div className="text-xs text-ink-faint">
-            {count ?? 0} subject{count === 1 ? "" : "s"} available in the platform
+            {count === null ? "Explore the subject catalogue" : `${count} subject{count === 1 ? "" : "s"} currently listed`}
           </div>
         </div>
       </section>
