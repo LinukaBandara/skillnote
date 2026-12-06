@@ -15,7 +15,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col font-sans">
         <NextTopLoader color="#2C4BE0" height={2.5} showSpinner={false} shadow="0 0 8px #2C4BE0" />
         <NavBar />
-        <main className="flex-1">{children}</main>
+        <main id="main-content" className="flex-1">{children}</main>
         <Footer />
       </body>
     </html>
