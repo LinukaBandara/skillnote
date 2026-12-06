@@ -17,20 +17,33 @@ export default async function MockExamPage({
   const { data: exam } = await supabase.from("mock_exams").select("*").eq("id", examId).single();
   if (!exam) notFound();
 
-  const { data: examQuestions } = await supabase
+  const { data: examQuestionRows } = await supabase
     .from("mock_exam_questions")
-    .select("position, questions(id,question_text,options)")
+    .select("question_id, position")
     .eq("mock_exam_id", examId)
     .order("position");
 
-  const questions = (examQuestions ?? [])
-    .map((eq) => eq.questions)
-    .filter(Boolean) as unknown as { id: string; question_text: string; options: string[] }[];
+  const questionIds = (examQuestionRows ?? []).map((row) => row.question_id);
+  const { data: safeQuestions } = questionIds.length
+    ? await supabase
+        .from("student_mcq_questions")
+        .select("id, question_text, options")
+        .in("id", questionIds)
+    : { data: [] as never[] };
 
-  if (questions.length === 0) {
+  const questionById = new Map((safeQuestions ?? []).map((question) => [question.id, question]));
+  const questions = (examQuestionRows ?? [])
+    .map((row) => questionById.get(row.question_id))
+    .filter(Boolean) as { id: string; question_text: string; options: string[] }[];
+
+  if (questions.length === 0 || questions.length !== questionIds.length) {
     return (
       <div className="max-w-2xl mx-auto px-6 py-16">
-        <p className="text-ink-soft text-sm">This mock exam has no questions yet.</p>
+        <p className="text-ink-soft text-sm">
+          {questions.length === 0
+            ? "This mock exam has no student-ready questions yet."
+            : "Some questions are still under review or not cleared for student use. Please check back later."}
+        </p>
       </div>
     );
   }
@@ -48,7 +61,6 @@ export default async function MockExamPage({
         questions={questions}
         attemptId={attemptId}
         subjectId={subjectId}
-        examId={examId}
         durationMinutes={exam.duration_minutes}
       />
     </div>

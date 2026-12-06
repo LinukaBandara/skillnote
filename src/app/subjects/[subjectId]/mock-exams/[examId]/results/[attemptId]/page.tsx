@@ -3,6 +3,17 @@ import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 
+type MockExamReviewRow = {
+  question_id: string;
+  question_text: string;
+  options: string[] | null;
+  correct_index: number | null;
+  topic_id: string | null;
+  topic_title: string | null;
+  selected_index: number | null;
+  is_correct: boolean | null;
+};
+
 export default async function MockExamResultsPage({
   params,
 }: {
@@ -20,13 +31,16 @@ export default async function MockExamResultsPage({
     .eq("id", attemptId)
     .single();
 
-  if (!attempt || attempt.student_id !== profile.id) notFound();
+  if (!attempt || attempt.student_id !== profile.id || !attempt.submitted_at) notFound();
 
-  const { data: answers } = await supabase
-    .from("mock_exam_answers")
-    .select("*, questions(question_text, options, correct_index, topic_id, syllabus_topics(title))")
-    .eq("attempt_id", attemptId);
+  const { data: answers, error: reviewError } = await supabase.rpc(
+    "get_mock_exam_attempt_review",
+    { p_attempt_id: attemptId }
+  );
 
+  if (reviewError) throw new Error("Unable to load submitted exam review.");
+
+  const reviewRows = (answers ?? []) as MockExamReviewRow[];
   const timeTaken = attempt.time_taken_seconds ?? 0;
   const mins = Math.floor(timeTaken / 60);
   const secs = timeTaken % 60;
@@ -47,9 +61,8 @@ export default async function MockExamResultsPage({
 
       <h2 className="section-label mb-4">Question review</h2>
       <div className="space-y-4">
-        {(answers ?? []).map((a, i) => {
-          const q = a.questions;
-          if (!q) return null;
+        {reviewRows.map((a, i) => {
+          const q = a;
           return (
             <div key={i} className="clay p-5">
               <div className="flex items-start justify-between gap-4 mb-3">
@@ -59,7 +72,7 @@ export default async function MockExamResultsPage({
                 </span>
               </div>
               <div className="space-y-1.5">
-                {(q.options as string[]).map((opt: string, oi: number) => {
+                {(q.options ?? []).map((opt, oi) => {
                   const isCorrect = oi === q.correct_index;
                   const isSelected = oi === a.selected_index;
                   let style = "text-ink-faint";
@@ -72,8 +85,8 @@ export default async function MockExamResultsPage({
                   );
                 })}
               </div>
-              {q.syllabus_topics?.title && (
-                <p className="text-xs text-ink-faint mt-3">Topic: {q.syllabus_topics.title}</p>
+              {q.topic_title && (
+                <p className="text-xs text-ink-faint mt-3">Topic: {q.topic_title}</p>
               )}
             </div>
           );

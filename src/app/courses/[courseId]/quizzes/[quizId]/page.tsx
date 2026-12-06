@@ -19,10 +19,11 @@ export default async function QuizPage({
   if (!quiz) notFound();
 
   const { data: questions } = await supabase
-    .from("quiz_questions")
-    .select("*")
+    .from("student_quiz_questions")
+    .select("id, quiz_id, question, options, position")
     .eq("quiz_id", quizId)
-    .order("position");
+    .order("position")
+    .order("id");
 
   return (
     <div className="max-w-2xl mx-auto px-6 py-16">

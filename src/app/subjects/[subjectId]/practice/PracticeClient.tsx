@@ -7,7 +7,6 @@ interface Question {
   id: string;
   question_text: string;
   options: string[];
-  correct_index: number;
   year: number | null;
   difficulty: string;
   source: string | null;
@@ -23,6 +22,9 @@ export function PracticeClient({
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const [correctIndex, setCorrectIndex] = useState<number | null>(null);
+  const [explanation, setExplanation] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [score, setScore] = useState({ correct: 0, total: 0 });
   const [submitting, setSubmitting] = useState(false);
 
@@ -50,6 +52,9 @@ export function PracticeClient({
             setIndex(0);
             setSelected(null);
             setRevealed(false);
+            setCorrectIndex(null);
+            setExplanation(null);
+            setErrorMessage(null);
             setScore({ correct: 0, total: 0 });
           }}
           className="btn-primary px-5 py-2.5 rounded-full text-sm font-medium"
@@ -63,20 +68,32 @@ export function PracticeClient({
   async function handleSelect(i: number) {
     if (revealed || submitting) return;
     setSelected(i);
+    setErrorMessage(null);
     setSubmitting(true);
-    const result = await submitQuestionAttempt(question.id, subjectId, i);
-    setScore((s) => ({
-      correct: s.correct + (result.isCorrect ? 1 : 0),
-      total: s.total + 1,
-    }));
-    setRevealed(true);
-    setSubmitting(false);
+    try {
+      const result = await submitQuestionAttempt(question.id, subjectId, i);
+      setScore((s) => ({
+        correct: s.correct + (result.isCorrect ? 1 : 0),
+        total: s.total + 1,
+      }));
+      setCorrectIndex(result.correctIndex);
+      setExplanation(result.explanation);
+      setRevealed(true);
+    } catch {
+      setSelected(null);
+      setErrorMessage("We could not save that answer. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function handleNext() {
     setIndex((i) => i + 1);
     setSelected(null);
     setRevealed(false);
+    setCorrectIndex(null);
+    setExplanation(null);
+    setErrorMessage(null);
   }
 
   return (
@@ -90,7 +107,7 @@ export function PracticeClient({
         <p className="text-base mb-6">{question.question_text}</p>
         <div className="space-y-2">
           {question.options.map((opt, i) => {
-            const isCorrectOption = i === question.correct_index;
+            const isCorrectOption = i === correctIndex;
             const isSelected = i === selected;
             let style = "border-rule";
             if (revealed) {
@@ -103,7 +120,7 @@ export function PracticeClient({
               <button
                 key={i}
                 onClick={() => handleSelect(i)}
-                disabled={revealed}
+                disabled={revealed || submitting}
                 className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition-colors ${style}`}
               >
                 {opt}
@@ -112,6 +129,14 @@ export function PracticeClient({
           })}
         </div>
       </div>
+
+      {errorMessage && (
+        <p role="alert" className="text-sm text-red-600 mb-4">{errorMessage}</p>
+      )}
+
+      {revealed && explanation && (
+        <p className="text-sm text-ink-soft mb-4 border-l-2 border-rule pl-4">{explanation}</p>
+      )}
 
       {revealed && (
         <button

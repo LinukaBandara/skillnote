@@ -15,13 +15,11 @@ export function MockExamRunner({
   questions,
   attemptId,
   subjectId,
-  examId,
   durationMinutes,
 }: {
   questions: Question[];
   attemptId: string;
   subjectId: string;
-  examId?: string;
   durationMinutes: number;
 }) {
   const router = useRouter();
@@ -47,7 +45,6 @@ export function MockExamRunner({
     const payload = questions.map((q, i) => ({
       questionId: q.id,
       selectedIndex: answers[i],
-      correctIndex: -1,
     }));
     await submitMockExam(attemptId, payload, timeTaken);
     router.push(`/subjects/${subjectId}/mock-exams?attemptId=${attemptId}`);

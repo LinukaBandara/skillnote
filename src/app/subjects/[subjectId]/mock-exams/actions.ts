@@ -21,6 +21,29 @@ export async function startMockExam(examId: string) {
 
   if (examError || !exam) throw new Error("Mock exam not found.");
 
+  const { data: attachedQuestions, error: questionCountError } = await supabase
+    .from("mock_exam_questions")
+    .select("question_id")
+    .eq("mock_exam_id", examId);
+
+  if (questionCountError || !attachedQuestions?.length) {
+    throw new Error("This mock exam has no questions yet.");
+  }
+
+  const questionIds = attachedQuestions.map((row) => row.question_id);
+  const { data: availableQuestions, error: availableError } = await supabase
+    .from("student_mcq_questions")
+    .select("id")
+    .in("id", questionIds);
+
+  if (availableError || !availableQuestions || availableQuestions.length !== questionIds.length) {
+    throw new Error("Some exam questions are not published or cleared for student use.");
+  }
+
+  const count = availableQuestions.length;
+
+  // Reuse an in-progress attempt only after confirming its full question set
+  // is still published and cleared for student use.
   const { data: existing } = await supabase
     .from("mock_exam_attempts")
     .select("id")
@@ -32,13 +55,6 @@ export async function startMockExam(examId: string) {
     .maybeSingle();
 
   if (existing) return existing.id as string;
-
-  const { count, error: questionCountError } = await supabase
-    .from("mock_exam_questions")
-    .select("question_id", { count: "exact", head: true })
-    .eq("mock_exam_id", examId);
-
-  if (questionCountError || !count) throw new Error("This mock exam has no questions yet.");
 
   const { data: attempt, error: attemptError } = await supabase
     .from("mock_exam_attempts")
@@ -56,7 +72,7 @@ export async function startMockExam(examId: string) {
 
 export async function submitMockExam(
   attemptId: string,
-  answers: { questionId: string; selectedIndex: number | undefined; correctIndex: number }[],
+  answers: { questionId: string; selectedIndex: number | undefined }[],
   timeTakenSeconds: number
 ) {
   const supabase = await createClient();
@@ -92,21 +108,27 @@ export async function submitMockExam(
     throw new Error("The mock exam time limit has been exceeded.");
   }
 
-  const { data: examQuestions, error: questionError } = await supabase
+  const { data: examQuestionRows, error: questionError } = await supabase
     .from("mock_exam_questions")
-    .select("question_id, questions(correct_index, options, question_type)")
+    .select("question_id")
     .eq("mock_exam_id", attempt.mock_exam_id)
     .order("position");
 
-  if (questionError || !examQuestions) throw new Error("Unable to validate mock exam questions.");
+  if (questionError || !examQuestionRows || examQuestionRows.length !== attempt.total_questions) {
+    throw new Error("Unable to validate mock exam questions.");
+  }
 
-  const allowedQuestions = new Map(
-    examQuestions.map((row) => [
-      row.question_id,
-      row.questions,
-    ])
-  );
+  const questionIds = examQuestionRows.map((row) => row.question_id);
+  const { data: studentQuestions, error: studentQuestionsError } = await supabase
+    .from("student_mcq_questions")
+    .select("id, options")
+    .in("id", questionIds);
 
+  if (studentQuestionsError || !studentQuestions || studentQuestions.length !== questionIds.length) {
+    throw new Error("One or more exam questions are no longer available.");
+  }
+
+  const allowedQuestions = new Map(studentQuestions.map((question) => [question.id, question]));
   const seen = new Set<string>();
   const validatedAnswers: { questionId: string; selectedIndex: number | null }[] = [];
 
@@ -117,22 +139,22 @@ export async function submitMockExam(
 
     seen.add(answer.questionId);
     const selectedIndex = answer.selectedIndex === undefined ? null : answer.selectedIndex;
-    if (selectedIndex !== null && (!Number.isInteger(selectedIndex) || selectedIndex < 0)) {
-      throw new Error("Invalid answer selection.");
-    }
-
-    const options = Array.isArray(question?.[0]?.options) ? question[0].options : [];
-    if (selectedIndex !== null && options.length > 0 && selectedIndex >= options.length) {
+    const options = Array.isArray(question.options) ? question.options : [];
+    if (selectedIndex !== null && (
+      !Number.isInteger(selectedIndex) ||
+      selectedIndex < 0 ||
+      selectedIndex >= options.length
+    )) {
       throw new Error("Invalid answer selection.");
     }
 
     validatedAnswers.push({ questionId: answer.questionId, selectedIndex });
   }
 
-  if (validatedAnswers.length !== examQuestions.length) {
-    for (const row of examQuestions) {
-      if (!seen.has(row.question_id)) {
-        validatedAnswers.push({ questionId: row.question_id, selectedIndex: null });
+  if (validatedAnswers.length !== questionIds.length) {
+    for (const questionId of questionIds) {
+      if (!seen.has(questionId)) {
+        validatedAnswers.push({ questionId, selectedIndex: null });
       }
     }
   }
